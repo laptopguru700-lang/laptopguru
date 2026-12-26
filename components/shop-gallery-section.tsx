@@ -96,13 +96,6 @@ export function ShopGallerySection() {
                 }}
               >
                 <Image
-                  className="shop-gallery-photo-backdrop"
-                  src={photo.src}
-                  alt=""
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 40vw"
-                />
-                <Image
                   className="shop-gallery-photo-image"
                   src={photo.src}
                   alt={photo.alt}

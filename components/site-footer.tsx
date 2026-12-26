@@ -18,13 +18,13 @@ export function SiteFooter() {
           {navigation.map((item) => (
             <a href={item.href} key={item.href}>{item.label}</a>
           ))}
+          <a href="#shop-gallery">Shop photos</a>
         </div>
         <div className="footer-links">
           <h2>SERVICES</h2>
-          {services.slice(0, 5).map((service) => (
+          {services.map((service) => (
             <a href="#services" key={service.number}>{service.title}</a>
           ))}
-          <a href="#services">MacBook repair &amp; upgrades</a>
         </div>
         <div className="footer-links footer-contacts">
           <h2>GET IN TOUCH</h2>

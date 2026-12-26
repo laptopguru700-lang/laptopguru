@@ -1,5 +1,6 @@
 export const site = {
   name: "Laptop Guru",
+  owner: "Ramsunder Kumar",
   phones: [
     {
       label: "Main number",
@@ -41,8 +42,8 @@ export const navigation = [
   { label: "How it works", href: "#how-it-works" },
   { label: "About", href: "#about" },
   { label: "FAQs", href: "#faqs" },
+  { label: "Feedback", href: "#feedback" },
   { label: "Contact us", href: "#contact" },
-  { label: "Map", href: "#map" },
 ] as const;
 
 export const brands = ["HP", "Dell", "ASUS", "Lenovo", "Apple"] as const;
@@ -162,5 +163,10 @@ export const faqs = [
     question: "Do you repair MacBooks?",
     answer:
       "Yes. MacBook repair is listed among Laptop Guru’s services. Contact the shop with your model and issue for guidance.",
+  },
+  {
+    question: "What are the shop opening hours?",
+    answer:
+      "Opening hours aren’t listed on this website. Please call or WhatsApp the shop before visiting to confirm.",
   },
 ] as const;

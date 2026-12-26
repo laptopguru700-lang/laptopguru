@@ -10,19 +10,11 @@ export function AboutSection() {
         <div className="about-visual">
           <div className="photo-frame">
             <Image
-              src="/technician-laptop.jpg"
-              alt="Technician working with a laptop in an electronics workshop"
+              src="/ramsunder-kumar-shop.png"
+              alt={`${site.owner}, owner of ${site.name}, seated in the repair shop`}
               fill
-              sizes="(max-width: 640px) 100vw, 550px"
+              sizes="(max-width: 640px) 240px, 320px"
             />
-            <div className="photo-caption">
-              <span className="status-light" /> LOCAL LAPTOP REPAIR · PATNA
-            </div>
-          </div>
-          <div className="experience-stamp">
-            <span>SAKET PLAZA</span>
-            <b>PATNA</b>
-            <span>JAMAL ROAD</span>
           </div>
         </div>
         <div className="about-copy">
@@ -33,9 +25,9 @@ export function AboutSection() {
             <span>a second chance.</span>
           </h2>
           <p>
-            Laptop Guru is a local repair centre for laptops and MacBooks.
-            Bring your device to the shop, explain what’s happening, and talk
-            through the service options.
+            {site.name} is owned by {site.owner} and is a local repair centre
+            for laptops and MacBooks. Bring your device to the shop, explain
+            what’s happening, and talk through the service options.
           </p>
           <ul className="check-list">
             <li><span aria-hidden="true">✓</span> Chip-level and motherboard repair</li>

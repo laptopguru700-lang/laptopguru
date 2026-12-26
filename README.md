@@ -3,7 +3,10 @@
 A responsive Next.js App Router website for the Laptop Guru repair centre in
 Patna. It includes a web app manifest, brand and service information, click-to-call
 links, WhatsApp enquiry links, an auto-rotating repair-photo carousel with
-manual controls, and directions to the shop.
+manual controls, and directions to the shop. A website-information chatbot answers
+common service questions. Customers can rate their shop visit on the homepage or
+rate the chat, then send comments to the shop through WhatsApp; feedback is not
+stored on a server.
 
 ## Run locally
 
@@ -38,4 +41,4 @@ The locally stored workshop, laptop and motherboard photos are from Unsplash:
 - [Memory module](https://unsplash.com/photos/a-close-up-of-a-memory-chip-on-a-white-surface-wtvfu6_d1E4)
 - [Laptop charger](https://unsplash.com/photos/white-apple-charging-adapter-on-white-table-6l5z2EPrnFc)
 
-The shop gallery also includes photos supplied by Laptop Guru.
+The shop gallery and owner profile also include photos supplied by Laptop Guru.

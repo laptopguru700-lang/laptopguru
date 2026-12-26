@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { navigation, site } from "@/lib/site-data";
 import { BrandMark } from "./brand-mark";
-import { PhoneIcon } from "./icons";
+import { PhoneIcon, WhatsAppIcon } from "./icons";
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -26,6 +26,17 @@ export function SiteHeader() {
               {item.label}
             </a>
           ))}
+          <button
+            className="main-nav-chat"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setMenuOpen(false);
+              window.dispatchEvent(new Event("laptop-guru:open-chat"));
+            }}
+          >
+            <WhatsAppIcon /> Chat
+          </button>
           <a className="mobile-menu-call" href={site.phones[0].href}>
             <PhoneIcon /> Call {site.phones[0].international}
           </a>
