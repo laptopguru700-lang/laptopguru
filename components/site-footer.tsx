@@ -47,6 +47,7 @@ export function SiteFooter() {
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} Laptop Guru, Patna</span>
         <span>HP · Dell · ASUS · Lenovo · Apple</span>
+        <span>Designed &amp; developed by Er. Gaurav Kumar · IIT (BHU), Varanasi</span>
       </div>
     </footer>
   );

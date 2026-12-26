@@ -50,8 +50,8 @@ export function ServicesSection() {
         <Reveal className="repair-feature" delay={140}>
           <div className="repair-feature-image">
             <Image
-              src="/circuit-board.jpg"
-              alt="Close-up view of a computer motherboard and circuit components"
+              src="/motherboard-microscope-repair.jpeg"
+              alt="Technician inspecting a laptop motherboard with a microscope"
               fill
               sizes="(max-width: 760px) 100vw, 40vw"
             />

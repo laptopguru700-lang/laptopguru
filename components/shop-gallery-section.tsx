@@ -6,28 +6,49 @@ import { Reveal } from "./reveal";
 
 const shopPhotos = [
   {
-    src: "/shop-front.jpeg",
-    alt: "Laptop Guru shop sign and the Saket Plaza repair shop interior",
+    src: "/laptop-guru-workshop-team.jpeg",
+    alt: "Laptop Guru technicians at work in the workshop",
     label: "Our Patna shop",
-    className: "shop-gallery-featured",
   },
   {
-    src: "/repair-workbench.jpeg",
-    alt: "Technician repairing a laptop at a busy electronics workbench",
-    label: "Repair workbench",
-    className: "",
+    src: "/motherboard-microscope-repair.jpeg",
+    alt: "Technician inspecting a laptop motherboard with a microscope",
+    label: "Precision board work",
   },
   {
-    src: "/laptop-internals.jpeg",
-    alt: "Laptop opened for an internal hardware inspection",
-    label: "Inside the laptop",
-    className: "",
+    src: "/workbench-equipment-check.jpeg",
+    alt: "Technician at a laptop repair and diagnostic workbench",
+    label: "Workbench diagnostics",
   },
   {
-    src: "/technician-repair.jpeg",
-    alt: "Technician working on a laptop beside motherboard repair equipment",
+    src: "/laptop-display-service.jpeg",
+    alt: "Technician inspecting a laptop at the repair bench",
+    label: "Laptop service",
+  },
+  {
+    src: "/technician-board-repair.jpeg",
+    alt: "Technician working on laptop hardware at the workshop bench",
     label: "Hands-on repairs",
-    className: "shop-gallery-wide",
+  },
+  {
+    src: "/laptop-guru-service-shop.jpeg",
+    alt: "Technician working inside the Laptop Guru service shop",
+    label: "Inside Laptop Guru",
+  },
+  {
+    src: "/technician-blue-shirt-repair.jpeg",
+    alt: "Technician working at the laptop service bench",
+    label: "Service in progress",
+  },
+  {
+    src: "/technician-laptop-repair.jpeg",
+    alt: "Technician servicing an open laptop in the workshop",
+    label: "Laptop repair",
+  },
+  {
+    src: "/laptop-guru-shop-overview.jpeg",
+    alt: "Workshop and service area inside Laptop Guru",
+    label: "Our repair centre",
   },
 ];
 
@@ -83,7 +104,7 @@ export function ShopGallerySection() {
         <Reveal className="shop-gallery-grid" delay={90}>
           {shopPhotos.map((photo) => (
             <figure
-              className={`shop-gallery-card ${photo.className}`.trim()}
+              className="shop-gallery-card"
               key={photo.src}
             >
               <button
@@ -100,7 +121,7 @@ export function ShopGallerySection() {
                   src={photo.src}
                   alt={photo.alt}
                   fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 40vw"
+                  sizes="(max-width: 640px) 50vw, 33vw"
                 />
                 <span className="shop-gallery-caption">{photo.label}</span>
               </button>
