@@ -1,4 +1,5 @@
 import { site } from "@/lib/site-data";
+import Link from "next/link";
 import { PhoneIcon, WhatsAppIcon } from "./icons";
 import { HeroPhotoCarousel } from "./hero-photo-carousel";
 
@@ -57,18 +58,18 @@ export function HeroSection() {
                 <span className="status-light" /> VISIT OUR JAMAL ROAD SHOP
               </div>
             </div>
-            <a className="art-note" href="#services">
+            <Link className="art-note" href="/services">
               <span>WHAT WE DO</span>
               <b>Let’s fix it.</b>
-            </a>
+            </Link>
           </div>
         </div>
       </div>
       <div className="hero-bottom container">
         <span>SHOP NO. 13A · SAKET PLAZA · JAMAL ROAD</span>
-        <a href="#services">
+        <Link href="/services">
           EXPLORE OUR SERVICES <span aria-hidden="true">↘</span>
-        </a>
+        </Link>
       </div>
     </section>
   );

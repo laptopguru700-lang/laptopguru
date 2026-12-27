@@ -1,34 +1,43 @@
 "use client";
 
-import { useId, useState } from "react";
-import { site } from "@/lib/site-data";
-import { WhatsAppIcon } from "./icons";
+import { FormEvent, useId, useState } from "react";
+import { apiRequest } from "@/lib/api";
 
-export function CustomerFeedbackForm({
-  subject,
-}: {
-  subject: "shop" | "chat";
-}) {
+export function CustomerFeedbackForm() {
   const id = useId();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
-  const subjectText =
-    subject === "shop" ? "my experience at Laptop Guru" : "the Laptop Guru website chat";
-  const message = [
-    `Hello Laptop Guru, I’d like to share feedback about ${subjectText}.`,
-    `Rating: ${rating}/5 stars`,
-    comment.trim() ? `Feedback: ${comment.trim()}` : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
-  const whatsappBase = site.whatsapp.href.split("?")[0];
-  const feedbackUrl =
-    rating > 0
-      ? `${whatsappBase}?text=${encodeURIComponent(message)}`
-      : undefined;
+  const [isSending, setIsSending] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [statusIsError, setStatusIsError] = useState(false);
+
+  async function submitFeedback(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!rating || isSending) return;
+
+    setIsSending(true);
+    setStatusMessage("");
+    try {
+      const result = await apiRequest<{ message: string }>("/api/feedback", {
+        method: "POST",
+        body: JSON.stringify({ rating, comment: comment.trim() }),
+      });
+      setRating(0);
+      setComment("");
+      setStatusMessage(result.message);
+      setStatusIsError(false);
+    } catch (error) {
+      setStatusMessage(
+        error instanceof Error ? error.message : "Feedback send nahi ho paaya.",
+      );
+      setStatusIsError(true);
+    } finally {
+      setIsSending(false);
+    }
+  }
 
   return (
-    <div className="customer-feedback-form">
+    <form className="customer-feedback-form" onSubmit={submitFeedback}>
       <div className="customer-feedback-stars" role="group" aria-label="Star rating">
         {[1, 2, 3, 4, 5].map((value) => (
           <button
@@ -37,6 +46,7 @@ export function CustomerFeedbackForm({
             type="button"
             aria-label={`${value} out of 5 stars`}
             aria-pressed={rating === value}
+            disabled={isSending}
             onClick={() => setRating(value)}
           >
             ★
@@ -49,24 +59,28 @@ export function CustomerFeedbackForm({
         maxLength={400}
         placeholder="Tell us about your experience"
         value={comment}
+        disabled={isSending}
         onChange={(event) => setComment(event.target.value)}
       />
-      <a
+      <button
         className={`customer-feedback-send${rating ? "" : " is-disabled"}`}
-        href={feedbackUrl}
-        target="_blank"
-        rel="noreferrer"
-        aria-disabled={!rating}
-        onClick={(event) => {
-          if (!rating) event.preventDefault();
-        }}
+        type="submit"
+        disabled={!rating || isSending}
       >
-        <WhatsAppIcon />
-        Continue on WhatsApp
-      </a>
-      <small className="customer-feedback-note">
-        WhatsApp will open with your rating. Press Send there to share it.
-      </small>
-    </div>
+        {isSending ? "Sending..." : "Submit feedback"}
+      </button>
+      {statusMessage ? (
+        <small
+          className={`customer-feedback-note${statusIsError ? " is-error" : ""}`}
+          role={statusIsError ? "alert" : "status"}
+        >
+          {statusMessage}
+        </small>
+      ) : (
+        <small className="customer-feedback-note">
+          Feedback is saved for the Laptop Guru team.
+        </small>
+      )}
+    </form>
   );
 }

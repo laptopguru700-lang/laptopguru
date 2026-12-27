@@ -13,8 +13,8 @@ export function FaqSection() {
             you might <span>wonder.</span>
           </h2>
           <p>
-            Need a more specific answer? Call or WhatsApp the shop and share
-            your laptop model and repair question.
+            Check listed prices and opening hours, or call or WhatsApp the shop
+            with your laptop model and repair question.
           </p>
         </div>
         <div className="faq-list">

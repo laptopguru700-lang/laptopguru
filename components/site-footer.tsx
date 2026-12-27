@@ -1,4 +1,5 @@
 import { navigation, services, site } from "@/lib/site-data";
+import Link from "next/link";
 import { BrandMark } from "./brand-mark";
 import { PhoneIcon, WhatsAppIcon } from "./icons";
 
@@ -16,14 +17,13 @@ export function SiteFooter() {
         <div className="footer-links">
           <h2>EXPLORE</h2>
           {navigation.map((item) => (
-            <a href={item.href} key={item.href}>{item.label}</a>
+            <Link href={item.href} key={item.href}>{item.label}</Link>
           ))}
-          <a href="#shop-gallery">Shop photos</a>
         </div>
         <div className="footer-links">
           <h2>SERVICES</h2>
           {services.map((service) => (
-            <a href="#services" key={service.number}>{service.title}</a>
+            <Link href="/services#services" key={service.number}>{service.title}</Link>
           ))}
         </div>
         <div className="footer-links footer-contacts">

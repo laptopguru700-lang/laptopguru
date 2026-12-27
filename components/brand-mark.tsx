@@ -1,8 +1,10 @@
+import Link from "next/link";
+
 export function BrandMark({ footer = false }: { footer?: boolean }) {
   return (
-    <a
+    <Link
       className={`wordmark${footer ? " footer-wordmark" : ""}`}
-      href="#home"
+      href="/"
       aria-label="Laptop Guru home"
     >
       <span className="wordmark-icon" aria-hidden="true">
@@ -12,6 +14,6 @@ export function BrandMark({ footer = false }: { footer?: boolean }) {
         LAPTOP <b>GURU</b>
         <small>REPAIR CENTRE · PATNA</small>
       </span>
-    </a>
+    </Link>
   );
 }

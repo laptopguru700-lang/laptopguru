@@ -1,5 +1,6 @@
 import { site } from "@/lib/site-data";
 import { PhoneIcon, WhatsAppIcon } from "./icons";
+import { EnquiryForm } from "./enquiry-form";
 import { Reveal } from "./reveal";
 
 export function ContactSection() {
@@ -48,14 +49,25 @@ export function ContactSection() {
             </a>
           </article>
         </div>
+        <div className="contact-enquiry">
+          <div className="contact-enquiry-heading">
+            <p className="eyebrow"><span /> REPAIR ENQUIRY</p>
+            <h3>Tell us what your laptop needs.</h3>
+            <p>
+              Share your contact details and the issue. The shop team can follow
+              up about your enquiry.
+            </p>
+          </div>
+          <EnquiryForm />
+        </div>
         <div className="contact-address-row">
           <div>
             <span>SHOP ADDRESS</span>
             <address>
-              Shop No. 13A, Saket Plaza, Opp. Federal Bank, Jamal Road, Patna – 1
+              {site.address.join(", ")}
             </address>
           </div>
-          <a href="#map">See separate map section <span aria-hidden="true">↘</span></a>
+          <a href="#map">View map and directions <span aria-hidden="true">↘</span></a>
         </div>
       </Reveal>
     </section>

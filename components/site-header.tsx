@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { navigation, site } from "@/lib/site-data";
 import { BrandMark } from "./brand-mark";
-import { PhoneIcon, WhatsAppIcon } from "./icons";
+import { AccountIcon, PhoneIcon, WhatsAppIcon } from "./icons";
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <header className="site-header">
@@ -18,14 +21,23 @@ export function SiteHeader() {
           id="main-navigation"
         >
           {navigation.map((item) => (
-            <a
+            <Link
               href={item.href}
               key={item.href}
+              aria-current={pathname === item.href ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
             >
               {item.label}
-            </a>
+            </Link>
           ))}
+          <Link
+            className="mobile-menu-account"
+            href="/account"
+            aria-current={pathname === "/account" ? "page" : undefined}
+            onClick={() => setMenuOpen(false)}
+          >
+            Log in or register
+          </Link>
           <button
             className="main-nav-chat"
             type="button"
@@ -42,6 +54,17 @@ export function SiteHeader() {
           </a>
         </nav>
         <div className="header-actions">
+          <Link
+            className="header-account"
+            href="/account"
+            aria-label="Log in or register"
+            aria-current={pathname === "/account" ? "page" : undefined}
+            title="Log in or register"
+          >
+            <AccountIcon />
+            <span className="header-account-label">Login / Register</span>
+            <span className="header-account-mobile-label">Login</span>
+          </Link>
           <a className="header-call" href={site.phones[0].href}>
             <PhoneIcon />
             <span className="header-call-label">Call our shop</span>

@@ -13,12 +13,14 @@ export function MapSection() {
             <span>Jamal Road.</span>
           </h2>
           <p>
-            Shop No. 13A, Saket Plaza
-            <br />
-            Opp. Federal Bank, Jamal Road
-            <br />
-            Patna – 1, Bihar
+            {site.address.map((line, index) => (
+              <span key={line}>
+                {line}
+                {index < site.address.length - 1 && <br />}
+              </span>
+            ))}
           </p>
+          <p>Open {site.hours}.</p>
           <a
             className="button button-yellow"
             href={site.mapUrl}

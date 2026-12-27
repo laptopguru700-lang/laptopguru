@@ -20,7 +20,7 @@ export function FeedbackSection() {
         <div className="customer-feedback-card">
           <h3>Rate your visit</h3>
           <p>Your feedback helps us improve.</p>
-          <CustomerFeedbackForm subject="shop" />
+          <CustomerFeedbackForm />
         </div>
       </Reveal>
     </section>

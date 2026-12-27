@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { brands, faqs, repairSteps, services, site } from "@/lib/site-data";
-import { CustomerFeedbackForm } from "./customer-feedback-form";
+import { apiRequest } from "@/lib/api";
+import { brands, faqs, priceList, repairSteps, services, site } from "@/lib/site-data";
 import { WhatsAppIcon } from "./icons";
 
 type ChatAction = {
@@ -53,7 +53,7 @@ const serviceTopics = [
   },
   {
     title: "Adapters & chargers",
-    terms: ["adapter", "charger", "charging cable", "power adapter"],
+    terms: ["adapter", "charger", "charging cable", "power adapter", "cable", "wire"],
   },
   {
     title: "MacBook repair",
@@ -68,7 +68,8 @@ const serviceTopics = [
 const quickQuestions = [
   "What services do you offer?",
   "Where is the shop?",
-  "Can I check the price?",
+  "What are your prices?",
+  "When are you open?",
   "Which brands do you support?",
 ];
 
@@ -89,27 +90,74 @@ function getChatReply(rawQuestion: string): ChatReply {
     };
   }
 
+  const asksAboutHours =
+    includesAny(question, [
+      "opening hours",
+      "hours",
+      "working hours",
+      "timing",
+      "what time",
+      "when are you open",
+      "open now",
+      "open",
+      "close",
+      "closing",
+      "monday",
+      "saturday",
+      "baje",
+      "mon to sat",
+      "working days",
+      "samay",
+      "kab khul",
+      "khulne",
+      "khulta",
+      "khulti",
+      "kab band",
+    ]) || /\btime\b/.test(question);
+
+  if (asksAboutHours) {
+    return { text: `The shop is open ${site.hours}.` };
+  }
+
   if (includesAny(question, ["feedback", "review", "rating", "stars"])) {
     return {
-      text: "Use “Rate this chat” below to leave a star rating and optional feedback. You can send it to the shop on WhatsApp.",
+      text: "You can rate your shop visit and share comments from the Feedback page.",
+      action: { href: "/feedback", label: "Rate your visit" },
     };
   }
 
-  if (
+  const asksAboutPricing =
     includesAny(question, [
       "price",
       "pricing",
       "cost",
       "quote",
       "how much",
-      "charge",
-      "charges",
       "kitna",
+      "kitne",
+      "kitni",
+      "paisa",
       "kimat",
+      "keemat",
       "daam",
-    ])
-  ) {
-    return { text: faqs[3].answer };
+    ]) ||
+    /\b(?:charge|charges|fee|fees|rs|inr)\b/.test(question) ||
+    /\brates?\b/.test(question) ||
+    /\b\d+\b/.test(question);
+
+  if (asksAboutPricing) {
+    const requestedPrices = priceList.filter((item) =>
+      includesAny(question, item.terms),
+    );
+    const pricesToShow = requestedPrices.length ? requestedPrices : priceList;
+    const prices = pricesToShow
+      .map((item) => `${item.label}: ₹${item.amount}`)
+      .join("\n");
+    const note = requestedPrices.length
+      ? ""
+      : "\nOther repair or part costs depend on the laptop and issue; please confirm them with the shop.";
+
+    return { text: `Laptop Guru prices:\n${prices}${note}` };
   }
 
   if (
@@ -126,27 +174,8 @@ function getChatReply(rawQuestion: string): ChatReply {
     ])
   ) {
     return {
-      text: faqs[2].answer,
+      text: `The shop is at ${site.address.join(", ")}.`,
       action: { href: site.mapUrl, label: "Open directions" },
-    };
-  }
-
-  if (
-    includesAny(question, [
-      "opening hours",
-      "working hours",
-      "timing",
-      "what time",
-      "open now",
-      "close",
-      "closing",
-      "kab khulta",
-      "kab band",
-    ])
-  ) {
-    return {
-      text: "Shop timings aren’t listed on this website. Please call or WhatsApp before visiting to confirm.",
-      action: { href: site.whatsapp.href, label: "Ask on WhatsApp" },
     };
   }
 
@@ -258,7 +287,6 @@ function getChatReply(rawQuestion: string): ChatReply {
 
 export function ChatbotWidget() {
   const [isOpen, setIsOpen] = useState(false);
-  const [showFeedback, setShowFeedback] = useState(false);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -267,12 +295,12 @@ export function ChatbotWidget() {
       text: "Hi! I can answer questions about Laptop Guru’s services, brands, pricing guidance, and location. What would you like to know?",
     },
   ]);
+  const [isSending, setIsSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const openChat = () => {
       setIsOpen(true);
-      setShowFeedback(false);
     };
 
     window.addEventListener("laptop-guru:open-chat", openChat);
@@ -280,10 +308,10 @@ export function ChatbotWidget() {
   }, []);
 
   useEffect(() => {
-    if (isOpen && !showFeedback) {
+    if (isOpen) {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     }
-  }, [isOpen, messages, showFeedback]);
+  }, [isOpen, messages]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -296,17 +324,43 @@ export function ChatbotWidget() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [isOpen]);
 
-  const sendQuestion = (value: string) => {
+  const sendQuestion = async (value: string) => {
     const question = value.trim();
-    if (!question) return;
+    if (!question || isSending) return;
 
-    const reply = getChatReply(question);
     setMessages((current) => [
       ...current,
       { id: current.length, role: "user", text: question },
-      { id: current.length + 1, role: "assistant", ...reply },
     ]);
     setDraft("");
+    setIsSending(true);
+    try {
+      const reply = await apiRequest<ChatReply>("/api/chat", {
+        method: "POST",
+        body: JSON.stringify({ question }),
+      });
+      setMessages((current) => [
+        ...current,
+        { id: current.length, role: "assistant", ...reply },
+      ]);
+    } catch (error) {
+      const localReply = getChatReply(question);
+      const errorNote =
+        error instanceof Error
+          ? error.message
+          : "The chat backend is unavailable.";
+      setMessages((current) => [
+        ...current,
+        {
+          id: current.length,
+          role: "assistant",
+          ...localReply,
+          text: `${localReply.text}\n\n${errorNote} Showing built-in help for now.`,
+        },
+      ]);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -339,83 +393,63 @@ export function ChatbotWidget() {
             </button>
           </header>
 
-          {showFeedback ? (
-            <div className="chatbot-feedback-panel">
-              <button
-                className="chatbot-back"
-                type="button"
-                onClick={() => setShowFeedback(false)}
-              >
-                Back to chat
-              </button>
-              <h2>Rate your experience</h2>
-              <p>Your feedback helps Laptop Guru improve its customer service.</p>
-              <CustomerFeedbackForm subject="chat" />
+          <div className="chatbot-body">
+            <div className="chatbot-messages" role="log" aria-live="polite">
+              {messages.map((message) => (
+                <div
+                  className={`chatbot-message is-${message.role}`}
+                  key={message.id}
+                >
+                  <p>{message.text}</p>
+                  {message.action && (
+                    <a
+                      className="chatbot-message-action"
+                      href={message.action.href}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {message.action.label} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </div>
+              ))}
+              <div ref={messagesEndRef} />
             </div>
-          ) : (
-            <div className="chatbot-body">
-              <div className="chatbot-messages" role="log" aria-live="polite">
-                {messages.map((message) => (
-                  <div
-                    className={`chatbot-message is-${message.role}`}
-                    key={message.id}
-                  >
-                    <p>{message.text}</p>
-                    {message.action && (
-                      <a
-                        className="chatbot-message-action"
-                        href={message.action.href}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {message.action.label} <span aria-hidden="true">↗</span>
-                      </a>
-                    )}
-                  </div>
-                ))}
-                <div ref={messagesEndRef} />
-              </div>
-              <div className="chatbot-quick-questions" aria-label="Suggested questions">
-                {quickQuestions.map((question) => (
-                  <button
-                    key={question}
-                    type="button"
-                    onClick={() => sendQuestion(question)}
-                  >
-                    {question}
-                  </button>
-                ))}
-              </div>
-              <form
-                className="chatbot-form"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  sendQuestion(draft);
-                }}
-              >
-                <label className="sr-only" htmlFor="chatbot-question">
-                  Ask Laptop Guru a question
-                </label>
-                <input
-                  id="chatbot-question"
-                  autoComplete="off"
-                  placeholder="Type your question..."
-                  value={draft}
-                  onChange={(event) => setDraft(event.target.value)}
-                />
-                <button type="submit" disabled={!draft.trim()}>
-                  Send
+            <div className="chatbot-quick-questions" aria-label="Suggested questions">
+              {quickQuestions.map((question) => (
+                <button
+                  key={question}
+                  type="button"
+                  disabled={isSending}
+                  onClick={() => sendQuestion(question)}
+                >
+                  {question}
                 </button>
-              </form>
-              <button
-                className="chatbot-rate-link"
-                type="button"
-                onClick={() => setShowFeedback(true)}
-              >
-                Rate this chat
-              </button>
+              ))}
             </div>
-          )}
+            <form
+              className="chatbot-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                sendQuestion(draft);
+              }}
+            >
+              <label className="sr-only" htmlFor="chatbot-question">
+                Ask Laptop Guru a question
+              </label>
+              <input
+                id="chatbot-question"
+                autoComplete="off"
+                placeholder="Type your question..."
+                value={draft}
+                disabled={isSending}
+                onChange={(event) => setDraft(event.target.value)}
+              />
+              <button type="submit" disabled={!draft.trim() || isSending}>
+                {isSending ? "..." : "Send"}
+              </button>
+            </form>
+          </div>
         </section>
       ) : (
         <button

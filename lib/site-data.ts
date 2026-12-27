@@ -30,6 +30,7 @@ export const site = {
     "Opp. Federal Bank, Jamal Road",
     "Patna – 1, Bihar",
   ],
+  hours: "Monday to Saturday, 10:00 AM to 10:00 PM",
   mapUrl:
     "https://www.google.com/maps/search/?api=1&query=Laptop+Guru+Shop+No+13A+Saket+Plaza+Jamal+Road+Patna",
   mapEmbedUrl:
@@ -37,13 +38,14 @@ export const site = {
 } as const;
 
 export const navigation = [
-  { label: "Home", href: "#home" },
-  { label: "Services", href: "#services" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "About", href: "#about" },
-  { label: "FAQs", href: "#faqs" },
-  { label: "Feedback", href: "#feedback" },
-  { label: "Contact us", href: "#contact" },
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/services" },
+  { label: "How it works", href: "/how-it-works" },
+  { label: "About", href: "/about" },
+  { label: "Shop photos", href: "/shop-photos" },
+  { label: "FAQs", href: "/faqs" },
+  { label: "Feedback", href: "/feedback" },
+  { label: "Contact us", href: "/contact" },
 ] as const;
 
 export const brands = ["HP", "Dell", "ASUS", "Lenovo", "Apple"] as const;
@@ -117,6 +119,27 @@ export const services = [
 
 export type ServiceIconName = (typeof services)[number]["icon"];
 
+export const priceList = [
+  {
+    label: "Service charge",
+    amount: 300,
+    detail: "Basic service charge",
+    terms: ["service charge", "service fee", "servicing", "labour", "labor", "service"],
+  },
+  {
+    label: "New charger",
+    amount: 400,
+    detail: "New laptop charger",
+    terms: ["new charger", "charger", "adapter", "power adapter"],
+  },
+  {
+    label: "Cable",
+    amount: 100,
+    detail: "Laptop cable",
+    terms: ["cable", "wire"],
+  },
+] as const;
+
 export const repairSteps = [
   {
     number: "01",
@@ -152,12 +175,12 @@ export const faqs = [
   {
     question: "Where is the repair centre?",
     answer:
-      "Visit Shop No. 13A, Saket Plaza, opposite Federal Bank on Jamal Road, Patna – 1. Use the directions link below to open the map.",
+      `Visit ${site.address.join(", ")}. Use the directions link below to open the map.`,
   },
   {
     question: "Can I check price or availability before visiting?",
     answer:
-      "Repair requirements vary by laptop model and issue. Call or WhatsApp the shop with the details to discuss your enquiry before travelling.",
+      "The listed prices are: service charge ₹300, new charger ₹400, and cable ₹100. Other repair or part costs depend on the laptop and issue, so please confirm them with the shop.",
   },
   {
     question: "Do you repair MacBooks?",
@@ -167,6 +190,6 @@ export const faqs = [
   {
     question: "What are the shop opening hours?",
     answer:
-      "Opening hours aren’t listed on this website. Please call or WhatsApp the shop before visiting to confirm.",
+      `The shop is open ${site.hours}.`,
   },
 ] as const;
